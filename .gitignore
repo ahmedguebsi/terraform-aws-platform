@@ -1,0 +1,61 @@
+# Terraform working directories and provider binaries
+**/.terraform/*
+.terraform.tfstate.lock.info
+
+# State files.
+#
+# These must NEVER be committed. State contains every attribute of every
+# resource, including the RDS master password and any other secret Terraform
+# touched. It lives in the S3 backend created by bootstrap/, encrypted and
+# versioned.
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Variable files.
+#
+# tfvars routinely holds account ids, CIDRs, certificate ARNs and occasionally
+# credentials. The *.example files ARE committed, as templates.
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# Backend configuration passed at init time. Contains the state bucket name,
+# which embeds an account id.
+backend.hcl
+!backend.hcl.example
+
+# Plan output. A saved plan is a complete description of your infrastructure
+# and can contain secrets in resource attributes.
+*.tfplan
+tfplan
+plan.out
+plan.json
+
+# CLI configuration that may hold credentials
+.terraformrc
+terraform.rc
+
+# Override files are for local experimentation and must not be shared
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Tooling output
+.tflint.d/
+tflint-report.*
+trivy-report.*
+checkov-report.*
+infracost.json
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
