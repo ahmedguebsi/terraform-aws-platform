@@ -18,8 +18,6 @@
 # API rather than a plain Secrets Manager lookup, which complicates every
 # consumer. Both are defensible; this one is documented.
 
-data "aws_caller_identity" "current" {}
-
 locals {
   tags = merge({ Module = "database" }, var.tags)
 

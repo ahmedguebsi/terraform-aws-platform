@@ -21,7 +21,6 @@ mock_provider "random" {}
 
 variables {
   name                 = "test"
-  environment          = "test"
   db_subnet_group_name = "test-db"
   security_group_ids   = ["sg-0123456789abcdef0"]
 }

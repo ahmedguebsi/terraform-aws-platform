@@ -10,7 +10,6 @@
 # a false sense of completeness.
 
 data "aws_caller_identity" "current" {}
-data "aws_region" "current" {}
 
 # The ALB log delivery principal differs per region. This data source returns
 # the right account id, which is far more robust than the hardcoded lookup

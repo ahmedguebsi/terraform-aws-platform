@@ -3,11 +3,6 @@ variable "name" {
   type        = string
 }
 
-variable "environment" {
-  description = "Environment name. Recorded in tags and in the final snapshot identifier."
-  type        = string
-}
-
 variable "db_subnet_group_name" {
   description = "Subnet group from the VPC module. These subnets have no route off the VPC."
   type        = string

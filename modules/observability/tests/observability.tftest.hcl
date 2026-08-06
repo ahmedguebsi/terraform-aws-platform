@@ -25,8 +25,7 @@ mock_provider "aws" {
 }
 
 variables {
-  name        = "test"
-  environment = "test"
+  name = "test"
 }
 
 # ---------------------------------------------------------------------------

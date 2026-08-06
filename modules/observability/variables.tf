@@ -3,11 +3,6 @@ variable "name" {
   type        = string
 }
 
-variable "environment" {
-  description = "Environment name."
-  type        = string
-}
-
 variable "alarm_email_addresses" {
   description = <<-EOT
     Email addresses subscribed to the alarm topic.

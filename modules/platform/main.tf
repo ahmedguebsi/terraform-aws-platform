@@ -61,8 +61,7 @@ module "security" {
 module "storage" {
   source = "../storage"
 
-  name        = local.name
-  environment = var.environment
+  name = local.name
 
   # Only a disposable environment may have its buckets emptied by a destroy.
   force_destroy     = var.environment == "dev"
@@ -98,8 +97,7 @@ module "alb" {
 module "observability" {
   source = "../observability"
 
-  name        = local.name
-  environment = var.environment
+  name = local.name
 
   alarm_email_addresses = var.alarm_email_addresses
   log_retention_days    = var.log_retention_days
@@ -123,7 +121,6 @@ module "compute" {
   source = "../compute"
 
   name               = local.name
-  vpc_id             = module.vpc.vpc_id
   subnet_ids         = module.vpc.private_subnet_ids
   security_group_ids = [module.security.app_security_group_id]
   target_group_arns  = [module.alb.target_group_arn]
@@ -132,7 +129,6 @@ module "compute" {
   min_size         = var.min_size
   max_size         = var.max_size
   desired_capacity = var.desired_capacity
-  app_port         = var.app_port
   user_data        = var.user_data
 
   # Literal, for the same plan-time reason as the observability flags above.
@@ -145,8 +141,7 @@ module "compute" {
 module "database" {
   source = "../database"
 
-  name        = local.name
-  environment = var.environment
+  name = local.name
 
   db_subnet_group_name = module.vpc.db_subnet_group_name
   security_group_ids   = [module.security.database_security_group_id]

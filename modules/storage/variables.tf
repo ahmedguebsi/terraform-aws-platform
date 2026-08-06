@@ -3,11 +3,6 @@ variable "name" {
   type        = string
 }
 
-variable "environment" {
-  description = "Environment name. Drives the deletion-protection defaults below."
-  type        = string
-}
-
 variable "force_destroy" {
   description = <<-EOT
     Allow `terraform destroy` to delete buckets that still contain objects.

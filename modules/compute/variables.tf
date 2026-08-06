@@ -3,11 +3,6 @@ variable "name" {
   type        = string
 }
 
-variable "vpc_id" {
-  description = "VPC hosting the instances."
-  type        = string
-}
-
 variable "subnet_ids" {
   description = "Private subnets for the Auto Scaling group."
   type        = list(string)
@@ -64,12 +59,6 @@ variable "desired_capacity" {
   description = "Starting instance count."
   type        = number
   default     = 2
-}
-
-variable "app_port" {
-  description = "Port the application listens on."
-  type        = number
-  default     = 8000
 }
 
 variable "health_check_grace_period" {
@@ -165,12 +154,6 @@ variable "artifacts_bucket_arn" {
     condition     = !var.enable_artifacts_access || var.artifacts_bucket_arn != null
     error_message = "enable_artifacts_access is true but artifacts_bucket_arn is null."
   }
-}
-
-variable "log_group_name" {
-  description = "CloudWatch log group the instances write to."
-  type        = string
-  default     = null
 }
 
 variable "kms_key_arn" {
