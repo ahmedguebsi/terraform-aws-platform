@@ -43,7 +43,7 @@ jobs:
       # Without a shared cache each module and environment downloads its own
       # ~700MB copy of the AWS provider -- eleven times for this repository.
       - name: Cache providers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.terraform.d/plugin-cache
           key: tf-plugins-${{ runner.os }}-${{ hashFiles('**/versions.tf') }}
@@ -70,7 +70,7 @@ jobs:
           tflint_version: latest
 
       - name: Cache tflint plugins
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.tflint.d/plugins
           key: tflint-${{ runner.os }}-${{ hashFiles('.tflint.hcl') }}
