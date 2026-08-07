@@ -1,0 +1,120 @@
+name: Apply
+
+# Deliberately manual.
+#
+# There is no `on: push` trigger. Auto-applying infrastructure on merge is a
+# defensible pattern for a mature team with strong tests, and a bad default for
+# everyone else: the blast radius of a wrong plan is the whole environment, and
+# the person who merged is often not watching.
+#
+# The gate is GitHub Environments -- `staging` and `prod` should each require a
+# reviewer, which is enforced by GitHub rather than by anything in this file.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment to apply"
+        required: true
+        type: choice
+        options: [dev, staging, prod]
+      confirm:
+        description: "Type the environment name again to confirm"
+        required: true
+        type: string
+
+permissions: {}
+
+env:
+  TF_VERSION: "1.10.5"
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+
+jobs:
+  apply:
+    name: Apply to ${{ inputs.environment }}
+    runs-on: ubuntu-24.04
+    # Requires a GitHub Environment of the same name. Configure a required
+    # reviewer on staging and prod -- that approval is the real control here.
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # Cheap, and it has stopped a real production apply more than once:
+      # a dropdown is one keystroke away from the wrong choice.
+      - name: Confirm the environment
+        run: |
+          if [ "${{ inputs.confirm }}" != "${{ inputs.environment }}" ]; then
+            echo "::error::confirmation '${{ inputs.confirm }}' does not match '${{ inputs.environment }}'"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      # Re-run the offline gate here rather than trusting a green commit. A
+      # workflow_dispatch can target any ref, including one that never passed CI.
+      - name: Re-run the offline suite
+        run: ./scripts/test-all.sh
+
+      # The APPLY role. Assumable only from the configured deploy branches, with
+      # an explicit deny on modifying its own permissions -- see
+      # bootstrap/github_oidc.tf.
+      - name: Assume the apply role
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: gha-apply-${{ github.run_id }}
+
+      - name: Init
+        working-directory: environments/${{ inputs.environment }}
+        run: |
+          terraform init \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="region=${{ vars.AWS_REGION }}"
+
+      - name: Plan
+        id: plan
+        working-directory: environments/${{ inputs.environment }}
+        run: |
+          set +e
+          terraform plan -no-color -detailed-exitcode -out=tfplan
+          code=$?
+          set -e
+          echo "exitcode=$code" >> "$GITHUB_OUTPUT"
+          [ "$code" -eq 1 ] && exit 1
+          exit 0
+
+      - name: Nothing to do
+        if: steps.plan.outputs.exitcode == '0'
+        run: echo "No changes. Skipping apply."
+
+      - name: Apply
+        if: steps.plan.outputs.exitcode == '2'
+        working-directory: environments/${{ inputs.environment }}
+        run: |
+          # Applies the SAVED plan, never a fresh one. The saved plan is exactly
+          # what the reviewer approved; `apply -auto-approve` re-plans against
+          # whatever the world looks like now, which may differ.
+          terraform apply -no-color tfplan
+
+      - name: Show outputs
+        if: steps.plan.outputs.exitcode == '2'
+        working-directory: environments/${{ inputs.environment }}
+        run: terraform output
+
+      # A plan that succeeded and an apply that failed leaves the environment
+      # partially changed. Say so loudly rather than letting a red X speak.
+      - name: Report a partial apply
+        if: failure() && steps.plan.outputs.exitcode == '2'
+        run: |
+          echo "::error title=Possible partial apply::The apply step failed after the plan succeeded."
+          echo "Some resources may have been created or modified. Run a plan against"
+          echo "environments/${{ inputs.environment }} before retrying, and check the"
+          echo "state lock is released."

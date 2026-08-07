@@ -1,0 +1,17 @@
+# Backend configuration, supplied at init time:
+#
+#   terraform init -backend-config=backend.hcl
+#
+# Not committed, and not hardcoded in backend.tf, because the bucket name embeds
+# an AWS account id -- a fixed value breaks for anyone deploying into a different
+# account.
+#
+# Generate it from the bootstrap outputs rather than copying by hand:
+#
+#   make backend-config ENV=dev
+#
+# The single most common bootstrap mistake is a backend whose bucket, key or
+# region does not match what was actually created.
+
+bucket = "platform-tfstate-123456789012"
+region = "eu-west-1"

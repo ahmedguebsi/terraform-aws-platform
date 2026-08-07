@@ -1,0 +1,29 @@
+# Staging environment.
+#
+# Copy to terraform.tfvars and edit. That file is gitignored.
+#
+# Staging matches production STRUCTURALLY and differs only in scale. A staging
+# environment shaped like dev tests nothing useful -- it will not surface the
+# rolling-deploy race, the cross-AZ assumption, or the connection-pool
+# exhaustion that production hits.
+
+aws_region = "eu-west-1"
+project    = "platform"
+
+vpc_cidr = "10.20.0.0/16"
+
+# REQUIRED. enforce_https is true here, same as production, so certificate
+# handling, redirect behaviour and mixed-content bugs are exercised before
+# production sees them.
+certificate_arn = "arn:aws:acm:eu-west-1:123456789012:certificate/REPLACE-ME"
+
+# Narrow this.
+#
+# Staging typically holds production-like data behind production-like
+# credentials with less scrutiny, which makes an internet-facing staging
+# environment an attractive route into production.
+ingress_cidrs = ["0.0.0.0/0"]
+
+app_port = 8000
+
+alarm_email_addresses = []

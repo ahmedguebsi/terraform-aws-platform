@@ -1,0 +1,27 @@
+# Shell scripts run on Linux and MUST use LF, whatever platform they were
+# authored on. A CRLF in a file with a shebang produces the notoriously
+# confusing:
+#   /bin/bash^M: bad interpreter: No such file or directory
+* text=auto eol=lf
+
+*.sh          text eol=lf
+*.tf          text eol=lf
+*.tfvars      text eol=lf
+*.hcl         text eol=lf
+*.tftest.hcl  text eol=lf
+Makefile      text eol=lf
+*.yml         text eol=lf
+*.yaml        text eol=lf
+*.md          text eol=lf
+
+# The dependency lock file IS committed -- it pins exact provider versions and
+# their checksums, which is what makes a plan reproducible across machines and
+# CI. Marking it linguist-generated keeps it out of language statistics and
+# collapses it by default in pull request diffs.
+.terraform.lock.hcl linguist-generated=true
+
+docs/*.md     linguist-documentation
+
+*.png binary
+*.jpg binary
+*.svg binary

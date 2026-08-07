@@ -42,6 +42,17 @@ command -v terraform >/dev/null 2>&1 || {
   exit 1
 }
 
+# `terraform init` reads provider binaries from the shared plugin cache, and
+# that read is occasionally transient-flaky -- a filesystem lock on Windows, a
+# registry blip in CI. Retrying once turns a spurious red build into a two-second
+# delay. A genuine failure still fails on the second attempt.
+init_dir() {
+  local dir="$1"
+  terraform -chdir="${dir}" init -backend=false -input=false >/dev/null 2>&1 && return 0
+  sleep 2
+  terraform -chdir="${dir}" init -backend=false -input=false >/dev/null 2>&1
+}
+
 # ---------------------------------------------------------------------------
 echo "== formatting =="
 if terraform fmt -check -recursive >/dev/null 2>&1; then
@@ -60,8 +71,9 @@ while IFS= read -r dir; do
   [[ -z "${dir}" ]] && continue
   rel="${dir#"${REPO_ROOT}/"}"
 
-  if ! terraform -chdir="${dir}" init -backend=false -input=false >/dev/null 2>&1; then
+  if ! init_dir "${dir}"; then
     fail "${rel} (init)"
+    terraform -chdir="${dir}" init -backend=false -input=false 2>&1 | tail -10
     continue
   fi
 
@@ -90,7 +102,7 @@ while IFS= read -r testdir; do
   moduledir="$(dirname "${testdir}")"
   rel="${moduledir#"${REPO_ROOT}/"}"
 
-  terraform -chdir="${moduledir}" init -backend=false -input=false >/dev/null 2>&1 || true
+  init_dir "${moduledir}" || true
 
   output="$(terraform -chdir="${moduledir}" test -no-color 2>&1)" && status=0 || status=$?
 

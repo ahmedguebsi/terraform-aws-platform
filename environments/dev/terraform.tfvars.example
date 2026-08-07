@@ -1,0 +1,24 @@
+# Development environment.
+#
+# Copy to terraform.tfvars and edit. That file is gitignored -- it routinely
+# holds account ids and certificate ARNs.
+
+aws_region = "eu-west-1"
+project    = "platform"
+
+# Must not overlap any other environment, or you can never peer them. A VPC CIDR
+# cannot be changed after creation, only extended with a secondary block.
+vpc_cidr = "10.10.0.0/16"
+
+# Narrow this to your office or VPN range.
+#
+# Development environments usually have weaker application-level controls than
+# production, which makes them the softer of the two targets. The default is
+# permissive for convenience, not because it is right.
+ingress_cidrs = ["0.0.0.0/0"]
+
+app_port = 8000
+
+# Each address must confirm its subscription by clicking a link AWS emails.
+# Terraform cannot do that, and an unconfirmed subscription receives nothing.
+alarm_email_addresses = []

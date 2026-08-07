@@ -1,0 +1,29 @@
+# Production environment.
+#
+# Copy to terraform.tfvars and edit. That file is gitignored.
+
+aws_region = "eu-west-1"
+project    = "platform"
+
+vpc_cidr = "10.30.0.0/16"
+
+# REQUIRED. enforce_https is true in this environment, so a null value fails the
+# plan rather than deploying a plaintext load balancer.
+certificate_arn = "arn:aws:acm:eu-west-1:123456789012:certificate/REPLACE-ME"
+
+ingress_cidrs = ["0.0.0.0/0"]
+
+# Non-burstable deliberately. A t-family instance that exhausts its CPU credits
+# throttles hard, and the symptom looks exactly like an application performance
+# regression -- which sends people debugging the wrong thing.
+instance_type = "m7i-flex.large"
+
+# Graviton: ~20% cheaper than the equivalent x86 class for comparable
+# performance. There is no reason to run PostgreSQL on x86.
+db_instance_class = "db.m7g.large"
+
+app_port = 8000
+
+# For production this should be a PagerDuty or Opsgenie integration address, not
+# a person. Email has no escalation and no acknowledgement.
+alarm_email_addresses = ["aws-alerts@example.com"]

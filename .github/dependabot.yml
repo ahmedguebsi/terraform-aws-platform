@@ -1,0 +1,53 @@
+version: 2
+
+updates:
+  # Provider updates. Each environment and module has its own lock file, so
+  # Dependabot needs each directory listed -- there is no recursive mode.
+  #
+  # Reviewing these matters more than for most dependencies: a provider major
+  # version can change resource schemas, and the plan is the only place that
+  # shows up.
+  - package-ecosystem: terraform
+    directories:
+      - /bootstrap
+      - /modules/alb
+      - /modules/compute
+      - /modules/database
+      - /modules/observability
+      - /modules/platform
+      - /modules/security
+      - /modules/storage
+      - /modules/vpc
+      - /environments/dev
+      - /environments/staging
+      - /environments/prod
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+    open-pull-requests-limit: 5
+    labels: [dependencies, terraform]
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      # One PR for a provider bump across the whole repository. Twelve separate
+      # PRs for the same version bump is noise nobody reviews properly.
+      aws-provider:
+        patterns: ["hashicorp/aws"]
+      other-providers:
+        patterns: ["*"]
+        exclude-patterns: ["hashicorp/aws"]
+
+  # Pinned action versions are the supply-chain control that matters most here:
+  # a compromised third-party action runs with this repository's OIDC token, and
+  # that token can assume the apply role.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+    open-pull-requests-limit: 5
+    labels: [dependencies, ci]
+    commit-message:
+      prefix: "chore(ci)"
